@@ -1,14 +1,11 @@
-from database import criar_tabelas, salvar_preco, conectar
+from database import criar_tabelas, salvar_preco, listar_produtos
 
 
 def testar_banco():
-
     print("INICIANDO SISTEMA DE OFERTAS")
 
-    # Criar as tabelas
     criar_tabelas()
 
-    # Produtos fictícios para teste
     produtos = [
         {
             "nome": "Smartphone Samsung",
@@ -24,9 +21,7 @@ def testar_banco():
         }
     ]
 
-    # Registrar preços
     for produto in produtos:
-
         salvar_preco(
             produto["nome"],
             produto["loja"],
@@ -36,20 +31,13 @@ def testar_banco():
 
     print("\nCONSULTANDO BANCO DE DADOS")
 
-    conexao = conectar()
-    cursor = conexao.cursor()
+    produtos_salvos = listar_produtos()
 
-    cursor.execute("""
-        SELECT nome, loja
-        FROM produtos
-    """)
-
-    resultados = cursor.fetchall()
-
-    for nome, loja in resultados:
-        print(f"Produto: {nome} | Loja: {loja}")
-
-    conexao.close()
+    for produto in produtos_salvos:
+        print(
+            f"Produto: {produto['nome']} | "
+            f"Loja: {produto['loja']}"
+        )
 
     print("\nTESTE FINALIZADO COM SUCESSO!")
 
