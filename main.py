@@ -1,52 +1,58 @@
-import requests
+from database import criar_tabelas, salvar_preco, conectar
 
-API = "https://api.mercadolibre.com/sites/MLB/search"
 
-PESQUISAS = [
-    "smartphone",
-    "notebook",
-    "fone bluetooth",
-    "smart tv",
-    "mouse gamer",
-    "monitor"
-]
+def testar_banco():
 
-def buscar_ofertas():
+    print("INICIANDO SISTEMA DE OFERTAS")
 
-    total = 0
+    # Criar as tabelas
+    criar_tabelas()
 
-    for pesquisa in PESQUISAS:
+    # Produtos fictícios para teste
+    produtos = [
+        {
+            "nome": "Smartphone Samsung",
+            "loja": "Amazon",
+            "link": "https://exemplo.com/samsung",
+            "preco": 1299.90
+        },
+        {
+            "nome": "Notebook Lenovo",
+            "loja": "Mercado Livre",
+            "link": "https://exemplo.com/lenovo",
+            "preco": 2499.90
+        }
+    ]
 
-        print(f"\n🔎 PESQUISANDO: {pesquisa}")
+    # Registrar preços
+    for produto in produtos:
 
-        try:
-            resposta = requests.get(
-                API,
-                params={"q": pesquisa, "limit": 10},
-                timeout=30
-            )
+        salvar_preco(
+            produto["nome"],
+            produto["loja"],
+            produto["link"],
+            produto["preco"]
+        )
 
-            resposta.raise_for_status()
+    print("\nCONSULTANDO BANCO DE DADOS")
 
-            produtos = resposta.json().get("results", [])
+    conexao = conectar()
+    cursor = conexao.cursor()
 
-            print(f"Produtos encontrados: {len(produtos)}")
+    cursor.execute("""
+        SELECT nome, loja
+        FROM produtos
+    """)
 
-            for produto in produtos[:5]:
+    resultados = cursor.fetchall()
 
-                total += 1
+    for nome, loja in resultados:
+        print(f"Produto: {nome} | Loja: {loja}")
 
-                print("\n----------------------")
-                print("Produto:", produto.get("title"))
-                print("Preço:", produto.get("price"))
-                print("Preço original:", produto.get("original_price"))
-                print("Link:", produto.get("permalink"))
+    conexao.close()
 
-        except Exception as erro:
-            print("ERRO:", erro)
-
-    print("\nTotal de produtos exibidos:", total)
+    print("\nTESTE FINALIZADO COM SUCESSO!")
 
 
 if __name__ == "__main__":
-    buscar_ofertas()
+    testar_banco()
